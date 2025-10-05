@@ -81,8 +81,20 @@ static void update_sdl_texture(SDL_Texture* texture, const bool* display, uint32
     SDL_UpdateTexture(texture, nullptr, pixels, 64 * sizeof(uint32_t));
 }
 
-int main()
+int main(int argc, char* argv[])
 {
+    const char* filename = "rom.ch8";
+
+    if (argc > 1)
+    {
+        if (strcmp(argv[1], "-f") != 0 || argc == 2)
+        {
+            std::cerr << "Usage: yac8e [-f] <filename>\n";
+            return 1;
+        }
+        filename = argv[2];
+    }
+
     if (SDL_Init(SDL_INIT_VIDEO) < 0)
     {
         SDL_Log("Couldn't initialize SDL: %s", SDL_GetError());
@@ -90,7 +102,7 @@ int main()
     }
 
     std::vector<uint8_t> mem(4096, 0);
-    read_rom_to("rom.ch8", mem, 0x200);
+    read_rom_to(filename, mem, 0x200);
 
     const uint8_t width = 64;
     const uint8_t height = 32;
